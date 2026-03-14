@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💑 今天玩点啥？</title>
+    <style>
+        /* 样式完全保留，无需修改 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "幼圆", sans-serif;
+        }
+        body {
+            background: linear-gradient(120deg, #f0f8ff, #e6f7ff);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 400px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.2);
+            text-align: center;
+            border: 2px solid #ffb6c1;
+        }
+        .container h1 {
+            color: #ff69b4;
+            margin-bottom: 25px;
+            font-size: 26px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        #result {
+            font-size: 24px;
+            color: #ff69b4;
+            margin: 20px 0;
+            min-height: 50px;
+            padding: 15px;
+            border-radius: 15px;
+            background: #fff0f5;
+            font-weight: bold;
+            transition: all 0.5s ease;
+            border: 2px dashed #ffb6c1;
+        }
+        #result.highlight {
+            background: #ffe4e1;
+            border-color: #ff69b4;
+            transform: scale(1.03);
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.2);
+        }
+        #btn {
+            background: linear-gradient(90deg, #ff69b4, #ffa07a);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.2);
+            transition: all 0.3s ease;
+        }
+        #btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 105, 180, 0.3);
+        }
+        #btn:active {
+            transform: translateY(0);
+        }
+        #btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 玩法图片弹窗 */
+        .activity-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .activity-modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            padding: 25px;
+            border: 5px solid #ffb6c1;
+        }
+        .activity-img {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .activity-modal-title {
+            font-size: 28px;
+            color: #ff69b4;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        .activity-modal-btn {
+            background: linear-gradient(90deg, #ffb6c1, #ffa07a);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(255, 182, 193, 0.3);
+        }
+
+        /* 攻略弹窗 */
+        .strategy-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .strategy-modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 3px solid #ffb6c1;
+        }
+        .strategy-modal h2 {
+            font-size: 22px;
+            color: #ff69b4;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .strategy-activity {
+            background: linear-gradient(120deg, #ffe4e1, #fff0f5);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #ffb6c1;
+        }
+        .strategy-activity .activity-name {
+            font-size: 26px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff69b4, #ffa07a);
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+        }
+        .strategy-activity .activity-desc {
+            color: #666;
+            font-size: 14px;
+        }
+        .strategy-content {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ffb6c1;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.6;
+            color: #333;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+        .strategy-content.loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ff69b4;
+            font-size: 18px;
+        }
+        .strategy-content.loading::after {
+            content: "✨";
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .close-btn {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤔 今天玩点啥？</h1>
+        <div id="result">点击下方按钮，为你推荐情侣约会项目～</div>
+        <button id="btn">随机选一个！</button>
+    </div>
+
+    <!-- 1. 玩法图片弹窗 -->
+    <div class="activity-modal" id="activityModal">
+        <div class="activity-modal-content">
+            <img src="" alt="玩法图片" class="activity-img" id="activityImg">
+            <div class="activity-modal-title" id="activityModalTitle">🎉 选中：看电影！</div>
+            <button class="activity-modal-btn" onclick="openStrategyModal()">✨ AI生成攻略</button>
+        </div>
+    </div>
+
+    <!-- 2. 攻略弹窗 -->
+    <div class="strategy-modal" id="strategyModal">
+        <div class="strategy-modal-content">
+            <h2>📝 专属约会攻略</h2>
+            <div class="strategy-activity">
+                <div class="activity-name" id="strategyActivityName">看电影</div>
+                <div class="activity-desc">和TA一起创造美好回忆 ✨</div>
+            </div>
+            <div class="strategy-content" id="strategyContent">点击生成，AI为你策划…</div>
+            <div class="modal-btns">
+                <button class="modal-btn close-btn" onclick="closeStrategyModal()">关闭</button>
+                <button class="modal-btn activity-modal-btn" onclick="generateStrategy()" id="generateBtn">重新生成</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 情侣约会玩法列表（扩充至200个） ==========
+        const activityList = [
+            // 室内休闲
+            "看电影", "话剧", "音乐剧", "相声", "脱口秀", "魔术表演", "听音乐会", "看展览", "博物馆", "科技馆",
+            "美术馆", "图书馆", "书吧", "猫咖", "狗咖", "桌游吧", "剧本杀", "密室逃脱", "电玩城", "VR体验馆",
+            "DIY手工", "陶艺", "油画", "烘焙", "做蛋糕", "做巧克力", "插花", "调香", "品酒", "做戒指",
+            // 户外活动
+            "逛公园", "野餐", "爬山", "露营", "看日出", "看日落", "看星星", "放风筝", "骑行", "徒步",
+            "划船", "钓鱼", "采摘", "农家乐", "泡温泉", "滑雪", "滑冰", "游泳", "冲浪", "潜水",
+            "跳伞", "蹦极", "攀岩", "射箭", "打靶", "卡丁车", "保龄球", "台球", "高尔夫", "网球",
+            // 城市探索
+            "逛夜市", "吃小吃", "探店", "逛创意园", "逛老街", "逛大学", "坐摩天轮", "坐游船", "坐观光巴士", "城市漫步",
+            "拍情侣照", "复古照相馆", "拍大头贴", "逛花市", "逛菜市场", "逛超市", "逛宜家", "逛书店", "逛唱片店", "逛古着店",
+            // 娱乐刺激
+            "游乐场", "主题乐园", "水上乐园", "过山车", "鬼屋", "恐怖屋", "蹦床公园", "密室", "真人CS", "激光枪战",
+            "赛车", "骑马", "射箭", "飞镖", "桌球", "乒乓球", "羽毛球", "篮球", "足球", "棒球",
+            // 文艺浪漫
+            "听live", "看演唱会", "音乐节", "草莓音乐节", "烟花大会", "灯会", "庙会", "花展", "樱花季", "银杏季",
+            "星空观测", "天文馆", "海洋馆", "动物园", "植物园", "水族馆", "蝴蝶园", "鸟园", "萌宠乐园", "农场",
+            // 美食相关
+            "烛光晚餐", "自助餐", "日料", "韩料", "泰餐", "西餐", "法餐", "意大利菜", "火锅", "烤肉",
+            "居酒屋", "小酒馆", "清吧", "精酿吧", "鸡尾酒吧", "茶室", "下午茶", "糖水铺", "甜品店", "冰淇淋店",
+            // 创意体验
+            "做陶瓷", "画油画", "做木工", "做皮具", "做香皂", "做蜡烛", "做香水", "做首饰", "做衣服", "做玩偶",
+            "学跳舞", "学乐器", "学唱歌", "学摄影", "学画画", "学书法", "学花艺", "学烹饪", "学咖啡", "学调酒",
+            // 健康养生
+            "双人SPA", "按摩", "足疗", "汗蒸", "桑拿", "瑜伽", "冥想", "健身房", "游泳", "温泉",
+            // 旅行相关
+            "短途旅行", "自驾游", "住民宿", "住酒店", "看海", "看山", "看湖", "看草原", "看沙漠", "看雪",
+            "古镇游", "古村游", "海岛游", "森林游", "田园游", "露营", "房车旅行", "火车旅行", "邮轮", "热气球",
+            // 趣味互动
+            "抓娃娃", "扭蛋", "盲盒", "套圈", "打气球", "投壶", "猜谜", "拼图", "积木", "乐高",
+            "双人游戏", "Switch", "PS5", "电脑游戏", "手机游戏", "桌游", "扑克", "麻将", "五子棋", "象棋",
+            "做公益", "志愿者", "捐衣服", "献血", "植树", "环保活动", "救助动物", "探望老人", "陪伴儿童", "义卖"
+        ];
+
+        // 全局变量
+        let selectedActivity = "";
+
+        // 获取元素
+        const resultEl = document.getElementById('result');
+        const btnEl = document.getElementById('btn');
+        const activityModal = document.getElementById('activityModal');
+        const activityModalTitle = document.getElementById('activityModalTitle');
+        const activityImg = document.getElementById('activityImg');
+        const strategyModal = document.getElementById('strategyModal');
+        const strategyActivityName = document.getElementById('strategyActivityName');
+        const strategyContent = document.getElementById('strategyContent');
+        const generateBtn = document.getElementById('generateBtn');
+
+        // ========== 图片生成（使用Unsplash） ==========
+        function getActivityImageUrl(activityName) {
+            return `https://source.unsplash.com/400x200/?${encodeURIComponent(activityName)}`;
+        }
+
+        // 设置图片并处理加载失败
+        function setActivityImage(imgElement, activityName) {
+            const imgUrl = getActivityImageUrl(activityName);
+            imgElement.src = imgUrl;
+            imgElement.alt = activityName;
+            imgElement.onerror = function() {
+                // 如果图片加载失败，用Canvas绘制带文字的纯色背景
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 200;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffb6c1';
+                ctx.fillRect(0, 0, 400, 200);
+                ctx.fillStyle = '#ff69b4';
+                ctx.font = 'bold 28px "Microsoft YaHei", "幼圆", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(activityName, 200, 100);
+                imgElement.src = canvas.toDataURL('image/png');
+            };
+        }
+
+        // ========== 真实AI生成攻略（调用你的后端代理） ==========
+        async function callAIToGenerateStrategy(activity) {
+            const proxyUrl = 'https://ai-proxy-20iq.onrender.com/api/chat';  // 你的Render公网地址
+            try {
+                const response = await fetch(proxyUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ activity: activity }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP错误 ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.content;  // 后端返回 { content: "生成的攻略" }
+            } catch (error) {
+                console.error('AI生成失败：', error);
+                return "😥 攻略生成失败，请稍后重试。";
+            }
+        }
+
+        // 生成攻略并显示在弹窗中
+        async function generateStrategy() {
+            if (!selectedActivity) return;
+            
+            // 显示加载状态
+            strategyContent.textContent = "AI正在为你策划中";
+            strategyContent.classList.add('loading');
+            generateBtn.disabled = true;
+            
+            try {
+                const strategy = await callAIToGenerateStrategy(selectedActivity);
+                strategyContent.textContent = strategy;
+            } catch (error) {
+                console.error(error);
+                strategyContent.textContent = "😥 攻略生成失败，请稍后重试。";
+            } finally {
+                strategyContent.classList.remove('loading');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // 打开攻略弹窗
+        function openStrategyModal() {
+            activityModal.style.display = "none";
+            strategyActivityName.textContent = selectedActivity;
+            strategyContent.textContent = "点击下方「重新生成」获取AI攻略～";
+            strategyModal.style.display = "flex";
+        }
+
+        // 关闭攻略弹窗
+        function closeStrategyModal() {
+            strategyModal.style.display = "none";
+        }
+
+        // 点击选玩法按钮
+        btnEl.addEventListener('click', function() {
+            btnEl.disabled = true;
+            btnEl.textContent = "正在思考ing...";
+            
+            resultEl.classList.remove('highlight');
+            
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * activityList.length);
+                selectedActivity = activityList[randomIndex];
+                
+                resultEl.textContent = `🎉 恭喜选中：${selectedActivity}！`;
+                resultEl.classList.add('highlight');
+                
+                activityModalTitle.textContent = `🎉 选中：${selectedActivity}！`;
+                setActivityImage(activityImg, selectedActivity);
+                
+                activityModal.style.display = "flex";
+                
+                btnEl.disabled = false;
+                btnEl.textContent = "再选一个！";
+            }, 800);
+        });
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            if (event.target === activityModal) {
+                activityModal.style.display = "none";
+            }
+            if (event.target === strategyModal) {
+                strategyModal.style.display = "none";
+            }
+        }
+
+        // 如果用户直接点击“重新生成”按钮（未打开弹窗时），也有效
+        generateBtn.addEventListener('click', generateStrategy);
+    </script>
+</body>
+</html>
